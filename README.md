@@ -35,15 +35,25 @@ See **[docs/CONTROLS.md](docs/CONTROLS.md)** for the full touch gesture and scre
     └── phone_link/        # Arduino ESP32-S3 sketch (LVGL 8.x + custom fonts)
 ```
 
+
+
 ## Firmware Setup (Arduino IDE)
 
-1. Install the **esp32** board package (Espressif) and **LVGL 8.x** plus the board display/touch libraries.
-2. Open `firmware/phone_link/phone_link.ino`.
-3. Recommended board settings for the Waveshare ESP32-S3-Touch-LCD-1.47:
+Tested with **Arduino IDE 2.x** and **esp32 by Espressif Systems `3.1.1`**.
+
+1. Install the **esp32** board package (`3.1.1`) via Boards Manager.
+2. Install the required libraries via Library Manager:
+   - **GFX Library for Arduino** (`1.5.9`)
+   - **lvgl** (`8.4.0`) — copy or use the `lv_conf.h` included in `firmware/phone_link/`
+3. Open `firmware/phone_link/phone_link.ino`.
+4. Configure **Tools** for the Waveshare ESP32-S3-Touch-LCD-1.47:
    - **Board:** `ESP32S3 Dev Module`
    - **USB CDC On Boot:** `Enabled`
+   - **Flash Size:** `16MB (128Mb)`
+   - **Partition Scheme:** `16M Flash (3MB APP/9.9MB FATFS)`
    - **PSRAM:** `OPI PSRAM`
-4. Flash over USB-C.
+5. Flash over USB-C.
+
 
 ## PC Companion Setup (Linux)
 

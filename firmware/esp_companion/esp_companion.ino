@@ -1455,6 +1455,7 @@ void onHomeSwipe(lv_event_t *) {
   lv_indev_wait_release(lv_indev_get_act());
   if (dir == LV_DIR_TOP) nav(drawerScr);
   else if (dir == LV_DIR_LEFT) { mediaFromPc = false; nav(mediaScr); }
+  else if (dir == LV_DIR_RIGHT) nav(pcScr);
 }
 
 void onMediaStyleRow(lv_event_t *) {
@@ -1524,6 +1525,7 @@ void buildSettings() {
 // ---------- App drawer ----------
 struct App { const char *icon; const char *name; lv_obj_t **screen; };
 const App APPS[] = {
+  {LV_SYMBOL_USB, "PC", &pcScr},
   {LV_SYMBOL_AUDIO, "Media", &mediaScr},
   {LV_SYMBOL_BELL, "Timer", &timerScr},
   {LV_SYMBOL_EYE_OPEN, "Look", &lookScr},

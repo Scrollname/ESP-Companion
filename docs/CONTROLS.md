@@ -17,9 +17,10 @@ ESP-Companion is designed for one-handed touch navigation on the **Waveshare ESP
 ### Home (Clock)
 * **Swipe up:** Open the **App Drawer**
 * **Swipe left:** Open **Media Control**
+* **Swipe right:** Open **PC Mode**
 
 ### App Drawer
-* **Tap an icon:** Open **Media**, **Timer**, **Look**, or **Settings**
+* **Tap an icon:** Open **PC**, **Media**, **Timer**, **Look**, or **Settings**
 * **Swipe up from bottom edge** (or **swipe right from left edge**): Return to **Home**
 
 ### PC Mode

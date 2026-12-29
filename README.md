@@ -2,9 +2,17 @@
 
 Desktop companion firmware and Linux host service for the **Waveshare ESP32-S3-Touch-LCD-1.47** (320×172). Connects over USB CDC to display a PC-synced clock, live PC telemetry, media playback with album art, Discord voice controls, an `osu!` live overlay, and a Pomodoro timer.
 
+## Preview
+
+| PC Monitor | Media Control | Analog Clock |
+| :---: | :---: | :---: |
+| ![PC Monitor](docs/images/monitor.jpg) | ![Media Control](docs/images/media.jpg) | ![Analog Clock](docs/images/clock.jpg) |
+
+![Web Dashboard](docs/images/dashboard.jpg)
+
 ## Features
 
-### ESP32-S3 Firmware (`firmware/phone_link/`)
+### ESP32-S3 Firmware (`firmware/esp_companion/`)
 - **PC Monitor:** Live CPU (overall + per-core), GPU load/temp/VRAM, RAM, and disk usage with selectable themes and layouts
 - **Media Control:** Track metadata, play/pause/skip controls, and 96×96 RGB565 album art streamed over USB serial
 - **Discord Voice:** Mute, deafen, and disconnect from the active voice channel
@@ -44,8 +52,8 @@ Tested with **Arduino IDE 2.x** and **esp32 by Espressif Systems `3.1.1`**.
 1. Install the **esp32** board package (`3.1.1`) via Boards Manager.
 2. Install the required libraries via Library Manager:
    - **GFX Library for Arduino** (`1.5.9`)
-   - **lvgl** (`8.4.0`) — copy or use the `lv_conf.h` included in `firmware/phone_link/`
-3. Open `firmware/phone_link/phone_link.ino`.
+   - **lvgl** (`8.4.0`) — copy or use the `lv_conf.h` included in `firmware/esp_companion/`
+3. Open `firmware/esp_companion/esp_companion.ino`.
 4. Configure **Tools** for the Waveshare ESP32-S3-Touch-LCD-1.47:
    - **Board:** `ESP32S3 Dev Module`
    - **USB CDC On Boot:** `Enabled`

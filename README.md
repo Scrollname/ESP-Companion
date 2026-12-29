@@ -17,6 +17,10 @@ Desktop companion firmware and Linux host service for the **Waveshare ESP32-S3-T
 - **Auto-Pause for Flashing:** Releases the serial port automatically when `esptool`, `arduino-cli`, or `avrdude` is running (plus a manual **Pause for Flashing** toggle)
 - **Cross-Vendor GPU Telemetry:** Auto-detects NVIDIA (`nvidia-smi`), AMD (`amdgpu` sysfs), and Intel (`i915`/`xe` sysfs)
 
+## Controls
+
+See **[docs/CONTROLS.md](docs/CONTROLS.md)** for the full touch gesture and screen-by-screen navigation guide.
+
 ## Repository Structure
 
 ```text

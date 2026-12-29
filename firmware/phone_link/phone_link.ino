@@ -439,9 +439,11 @@ void pcTimeParse(const char *line) {
   const char *p = line + 5;
   long long epoch = atoll(p);
   if (epoch < 1000000000LL) return;
-  timeval tv = {(time_t)epoch, 0};
-  settimeofday(&tv, NULL);
   const char *sep = strchr(p, '|');
+  const char *sep2 = sep ? strchr(sep + 1, '|') : NULL;
+  suseconds_t usec = sep2 ? (suseconds_t)atol(sep2 + 1) : 0;
+  timeval tv = {(time_t)epoch, usec};
+  settimeofday(&tv, NULL);
   if (sep) tzHours = atoi(sep + 1) / 3600.0f;
 }
 

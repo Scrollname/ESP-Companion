@@ -911,12 +911,13 @@ class CompanionApp:
 
                     while not self.stop_event.is_set() and not self.is_paused() and not self._reopen_serial:
                         now_mono = time.monotonic()
-                        if self._last_time_sync == 0.0 or now_mono - self._last_time_sync >= 300:
+                        if self._last_time_sync == 0.0 or now_mono - self._last_time_sync >= 10:
                             self._last_time_sync = now_mono
                             now_wall = time.time()
                             lt = time.localtime(now_wall)
                             tz_sec = getattr(lt, "tm_gmtoff", -time.timezone)
-                            s.write(f"TIME:{int(now_wall)}|{int(tz_sec)}\n".encode())
+                            usec = int((now_wall - int(now_wall)) * 1_000_000)
+                            s.write(f"TIME:{int(now_wall)}|{int(tz_sec)}|{usec}\n".encode())
                             s.flush()
                         payload = self.pc2_line() + self.pc_meta_line()
                         s.write(payload.encode(errors="ignore"))

@@ -1,0 +1,8 @@
+*.bak*
+*.orig
+secrets.h
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+watch-discord.json

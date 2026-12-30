@@ -1,0 +1,96 @@
+name: Build & Deploy Web Flasher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/**"
+      - "docs/index.html"
+      - "docs/images/**"
+      - ".github/workflows/web-flasher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install arduino-cli
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 core & pinned libraries
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls \
+            https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.1.1
+          arduino-cli lib install "GFX Library for Arduino@1.5.9"
+          arduino-cli lib install "lvgl@8.4.0"
+
+      - name: Place lv_conf.h for LVGL 8
+        run: |
+          USER_DIR="$(arduino-cli config get directories.user)"
+          cp firmware/esp_companion/lv_conf.h "${USER_DIR}/libraries/lv_conf.h"
+
+      - name: Compile firmware
+        run: |
+          arduino-cli compile \
+            --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi" \
+            --output-dir build \
+            firmware/esp_companion
+          ls -lh build/
+
+      - name: Assemble GitHub Pages site
+        run: |
+          mkdir -p _site/firmware
+          cp docs/index.html _site/index.html
+          cp -r docs/images _site/images
+          cp build/esp_companion.ino.merged.bin _site/firmware/esp_companion.merged.bin
+
+          VERSION="${GITHUB_REF_NAME}-${GITHUB_SHA::7}"
+          cat <<EOF > _site/manifest.json
+          {
+            "name": "ESP-Companion",
+            "version": "${VERSION}",
+            "new_install_prompt_erase": true,
+            "builds": [
+              {
+                "chipFamily": "ESP32-S3",
+                "parts": [
+                  { "path": "firmware/esp_companion.merged.bin", "offset": 0 }
+                ]
+              }
+            ]
+          }
+          EOF
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

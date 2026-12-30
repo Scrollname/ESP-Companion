@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ESP-Companion Web Flasher</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0c10;
+      --card: #16171c;
+      --border: #2a2c35;
+      --text: #f5f5f7;
+      --muted: #9a9aa2;
+      --accent: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    main {
+      width: 100%;
+      max-width: 680px;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.9rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+    .flash-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.9rem;
+      padding: 1.6rem 1.4rem;
+    }
+    esp-web-install-button {
+      --esp-tools-button-color: #ffffff;
+      --esp-tools-button-text-color: #111111;
+    }
+    .btn-fallback {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      border-radius: 10px;
+      padding: 0.7rem 1.4rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .note {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+    .gallery img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.05rem;
+    }
+    ol, ul {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: var(--muted);
+    }
+    li { margin-bottom: 0.35rem; }
+    code {
+      background: #0b0c10;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.1rem 0.35rem;
+      color: var(--text);
+      font-size: 0.88em;
+    }
+    a { color: #d0d4ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer {
+      text-align: center;
+      margin-top: 1.25rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    @media (max-width: 520px) {
+      .gallery { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ESP-Companion</h1>
+    <p class="subtitle">
+      One-click browser flasher for the <strong>Waveshare ESP32-S3-Touch-LCD-1.47</strong> (320×172).
+    </p>
+
+    <section class="card flash-box">
+      <esp-web-install-button manifest="./manifest.json">
+        <button slot="activate" class="btn-fallback">Install ESP-Companion</button>
+        <span slot="unsupported" class="note">
+          Web Serial is not supported in this browser. Open this page in desktop Chrome, Edge, or Brave.
+        </span>
+        <span slot="not-allowed" class="note">
+          Flashing requires HTTPS (or localhost).
+        </span>
+      </esp-web-install-button>
+      <p class="note">
+        Built automatically from <code>main</code>. If the board doesn't enter flashing mode automatically,
+        hold <strong>BOOT</strong>, tap <strong>RST</strong>, then release <strong>BOOT</strong>.
+      </p>
+    </section>
+
+    <div class="gallery">
+      <img src="images/monitor.jpg" alt="PC system monitor" loading="lazy" />
+      <img src="images/media.jpg" alt="Media controller" loading="lazy" />
+      <img src="images/dashboard.jpg" alt="PC mode dashboard" loading="lazy" />
+      <img src="images/clock.jpg" alt="Clock face" loading="lazy" />
+    </div>
+
+    <section class="card">
+      <h2>Quick Start</h2>
+      <ol>
+        <li>Connect your Waveshare ESP32-S3-Touch-LCD-1.47 via a data-capable USB-C cable.</li>
+        <li>Click <strong>Install ESP-Companion</strong> above and select the USB JTAG / Serial port.</li>
+        <li>On Linux, install the host companion service from the repository (<code>companion/install.sh</code>) to stream PC stats, media controls, album art, Discord voice status, and osu! overlay data.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Requirements</h2>
+      <ul>
+        <li>Hardware: Waveshare ESP32-S3-Touch-LCD-1.47 (16MB Flash, OPI PSRAM)</li>
+        <li>Browser: Desktop Chrome, Edge, Opera, or Brave (Web Serial API)</li>
+        <li>Linux users: ensure your user is in the <code>dialout</code> (or <code>uucp</code>) group so the browser can access <code>/dev/ttyACM*</code></li>
+      </ul>
+    </section>
+
+    <footer>
+      <a href="https://github.com/Scrollname/ESP-Companion">GitHub Repository</a> ·
+      <a href="https://github.com/Scrollname/ESP-Companion/blob/main/docs/CONTROLS.md">Controls Guide</a>
+    </footer>
+  </main>
+</body>
+</html>

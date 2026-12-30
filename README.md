@@ -1,4 +1,4 @@
-# ESP-Companion (for Waveshare ESP32-S3-Touch-LCD-1.47 (320×172))
+# ESP-Companion for Waveshare ESP32-S3-Touch-LCD-1.47
 
 Desktop companion firmware and Linux host service for the Waveshare ESP32-S3-Touch-LCD-1.47 (320×172). Connects over USB-C to display a PC-synced clock, live system telemetry, media controls with album art, Discord voice controls, an osu! overlay, and a Pomodoro timer.
 

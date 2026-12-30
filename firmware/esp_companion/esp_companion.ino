@@ -236,7 +236,7 @@ int fullMode = 0;                  // 0 cpu, 1 mem, 2 gpu
 uint32_t lastPc = 0;             // when the PC last sent data
 bool pcActive = false;
 lv_obj_t *sleepValue, *drawerNamesValue = NULL, *drawerGrid = NULL;
-bool drawerNames = true;
+bool drawerNames = false;
 void populateDrawer();
 const int SLEEP_SECS[] = {15, 30, 60, 0};
 const char *SLEEP_TEXT[] = {"15 s", "30 s", "1 min", "Never"};
@@ -247,7 +247,7 @@ lv_obj_t *lookBtn[5], *lookFaceTxt = nullptr, *lookFaceDial = nullptr;
 lv_obj_t *lookFaceH = nullptr, *lookFaceM = nullptr;
 lv_obj_t *lookSecLbl = nullptr, *lookPosFrame = nullptr, *lookPosDot = nullptr, *lookInfoSub = nullptr;
 // Look settings: analog face, seconds, analog position, side info
-int look[5] = {0, 0, 0, 0, 0};
+int look[5] = {1, 0, 2, 2, 0};
 const char *LOOK_KEYS[] = {"face", "secs", "pos", "info", "dsize"};
 const char *LOOK_NAMES[] = {"Face", "Seconds", "Analog position", "Side info", "Date size"};
 const int LOOK_COUNT[] = {2, 2, 3, 3, 3};
@@ -293,7 +293,7 @@ lv_obj_t *mediaOptScrollBtn = nullptr, *mediaOptScrollIco = nullptr;
 lv_obj_t *mediaOptFullBtn = nullptr, *mediaOptFullOuter = nullptr, *mediaOptFullInner = nullptr;
 bool mediaOptOpen = false;
 int mediaArtMode = 0;  // 0 Dim, 1 Bright, 2 Off
-bool mediaScroll = true, mediaFull = false;
+bool mediaScroll = false, mediaFull = true;
 uint32_t artBtnBg = 0xFFFFFF, artBtnPress = 0xCCCCCC, artBtnFg = 0x111111;
 bool artHasColor = false;
 void showMediaOpts(bool open);
@@ -375,6 +375,7 @@ void nav(lv_obj_t *to) {
   lv_scr_load_anim_t anim;
   if (from == homeScr && to == drawerScr) anim = LV_SCR_LOAD_ANIM_OVER_TOP;
   else if (from == drawerScr && to == homeScr) anim = LV_SCR_LOAD_ANIM_OUT_BOTTOM;
+  else if (from == homeScr && to == pcScr) anim = LV_SCR_LOAD_ANIM_OVER_RIGHT;
   else if (screenLevel(to) > screenLevel(from) || (from == pcScr && (to == dcScr || to == mediaScr))) anim = LV_SCR_LOAD_ANIM_OVER_LEFT;
   else anim = LV_SCR_LOAD_ANIM_OUT_RIGHT;
   if (from == mediaScr && mediaOptOpen) showMediaOpts(false);
@@ -595,8 +596,9 @@ void onLook(lv_event_t *e) {
 }
 
 void buildLook() {
+  static const int LOOK_DEF[5] = {1, 0, 2, 2, 0};
   for (int i = 0; i < 5; i++)
-    look[i] = constrain(prefs.getInt(LOOK_KEYS[i], 0), 0, LOOK_COUNT[i] - 1);
+    look[i] = constrain(prefs.getInt(LOOK_KEYS[i], LOOK_DEF[i]), 0, LOOK_COUNT[i] - 1);
 
   auto makeTile = [&](int idx, int x, int y, int w, int h) {
     lv_obj_t *b = makeBox(lookScr, w, h);
@@ -983,7 +985,7 @@ void handleBootButton() {
 }
 
 
-int mediaStyle = 0;  // 0 = classic centered, 1 = card layout
+int mediaStyle = 1;  // 0 = classic centered, 1 = card layout
 void sendPcMediaCmd(const char *cmd) {
   Serial.print("MEDIA:");
   Serial.println(cmd);
@@ -1301,8 +1303,8 @@ void buildMedia() {
   durLabel = makeText(LV_ALIGN_BOTTOM_RIGHT, -20, -22, 60);
   lv_obj_set_style_text_align(durLabel, LV_TEXT_ALIGN_RIGHT, 0);
   mediaArtMode = constrain(prefs.getInt("mart", 0), 0, 2);
-  mediaScroll = prefs.getBool("mscroll", true);
-  mediaFull = prefs.getBool("mfull", false);
+  mediaScroll = prefs.getBool("mscroll", false);
+  mediaFull = prefs.getBool("mfull", true);
   mediaOptPanel = lv_obj_create(scr);
   lv_obj_remove_style_all(mediaOptPanel);
   lv_obj_set_size(mediaOptPanel, 320, 172);
@@ -1495,8 +1497,8 @@ void buildSettings() {
   showBrightness();
 
   sleepChoice = constrain(prefs.getInt("sleep", 1), 0, 3);
-  drawerNames = prefs.getBool("dnames", true);
-  mediaStyle = constrain(prefs.getInt("mstyle", 0), 0, 1);
+  drawerNames = prefs.getBool("dnames", false);
+  mediaStyle = constrain(prefs.getInt("mstyle", 1), 0, 1);
   monoUi = prefs.getBool("mono", false);
 
   auto addSetTile = [&](int x, const char *icoTxt, lv_event_cb_t cb,
@@ -1568,7 +1570,7 @@ void populateDrawer() {
 }
 
 void buildDrawer() {
-  drawerNames = prefs.getBool("dnames", true);
+  drawerNames = prefs.getBool("dnames", false);
   drawerGrid = lv_obj_create(drawerScr);
   lv_obj_remove_style_all(drawerGrid);
   lv_obj_set_size(drawerGrid, 320, 164);
@@ -1652,9 +1654,9 @@ static const MonTheme MON_THEMES[MON_THEME_COUNT] = {
   {"Mono",    0x000000, 0x18181A, 0x6E6E73, 0x6E6E73, 0x6E6E73, 0xFFFFFF, 0xF8F8F2, 0x8E8E93, 0x2C2C2E, 0xFFFFFF, 0xAEAEB2, 0x6E6E73},
 };
 int monTheme = 0;
-int monGraphMode = 0;  // 0 Bars, 1 Line, 2 Area
-int monLayout = 0;     // 0 btop, 1 GPU Top, 2 Cards
-int monBoxStyle = 0;   // 0 Outline, 1 Filled, 2 Minimal
+int monGraphMode = 1;  // 0 Bars, 1 Line, 2 Area
+int monLayout = 2;     // 0 btop, 1 GPU Top, 2 Cards
+int monBoxStyle = 1;   // 0 Outline, 1 Filled, 2 Minimal
 lv_obj_t *monPanels[3] = {nullptr, nullptr, nullptr};
 lv_obj_t *monOptThemeVal = nullptr, *monOptGraphVal = nullptr;
 lv_obj_t *monOptLayoutVal = nullptr, *monOptStyleVal = nullptr;
@@ -2103,14 +2105,14 @@ void buildPc() {
   fullPanel = makePanel(fullScr, 4, 4, 312, 164, 0);
 
   monTheme = constrain(prefs.getInt("mtheme", 0), 0, MON_THEME_COUNT - 1);
-  monGraphMode = constrain(prefs.getInt("mgr", 0), 0, 2);
-  monLayout = constrain(prefs.getInt("mlay", 0), 0, 2);
-  monBoxStyle = constrain(prefs.getInt("mbox", 0), 0, 2);
+  monGraphMode = constrain(prefs.getInt("mgr", 1), 0, 2);
+  monLayout = constrain(prefs.getInt("mlay", 2), 0, 2);
+  monBoxStyle = constrain(prefs.getInt("mbox", 1), 0, 2);
   sheetInit(monSheet, monScr, "Monitor Options", monSheetSync);
   monOptThemeVal = sheetAddTile(monSheet, 10, 40, 146, 54, "Theme", "Default", onMonTheme);
-  monOptGraphVal = sheetAddTile(monSheet, 164, 40, 146, 54, "Graph", "Bars", onMonGraph);
-  monOptLayoutVal = sheetAddTile(monSheet, 10, 100, 146, 54, "Layout", "btop", onMonLayout);
-  monOptStyleVal = sheetAddTile(monSheet, 164, 100, 146, 54, "Style", "Outline", onMonStyle);
+  monOptGraphVal = sheetAddTile(monSheet, 164, 40, 146, 54, "Graph", "Line", onMonGraph);
+  monOptLayoutVal = sheetAddTile(monSheet, 10, 100, 146, 54, "Layout", "Cards", onMonLayout);
+  monOptStyleVal = sheetAddTile(monSheet, 164, 100, 146, 54, "Style", "Filled", onMonStyle);
   monApplyTheme();
 }
 

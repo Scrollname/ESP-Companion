@@ -3,172 +3,435 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ESP-Companion Web Flasher</title>
+  <title>ESP-Companion — Web Flasher</title>
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b0c10;
-      --card: #16171c;
-      --border: #2a2c35;
-      --text: #f5f5f7;
-      --muted: #9a9aa2;
-      --accent: #ffffff;
+      color-scheme: light;
+      --bg: #efece6;
+      --surface: #faf8f4;
+      --surface-sub: #f3f0ea;
+      --border: #ddd8ce;
+      --border-strong: #cfc9bc;
+      --text: #1f1d1a;
+      --muted: #6f6a61;
+      --accent: #d94e1f;
+      --accent-hover: #bf4116;
+      --accent-soft: #fcebe4;
+      --accent-border: #e7a991;
+      --ok: #2e9e5b;
+      --dot-muted: #a6a095;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+    }
+
+    /* Top bar matching Hardware Warm dashboard */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1.25rem;
       display: flex;
-      justify-content: center;
-      padding: 2rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
     }
-    main {
-      width: 100%;
-      max-width: 680px;
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
     }
-    h1 {
-      margin: 0 0 0.4rem;
-      font-size: 1.9rem;
-      letter-spacing: -0.02em;
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      margin-right: 0.35rem;
     }
-    .subtitle {
-      margin: 0 0 1.5rem;
-      color: var(--muted);
-    }
-    .card {
-      background: var(--card);
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface-sub);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.25rem 1.4rem;
-      margin-bottom: 1rem;
+      border-radius: 999px;
+      padding: 0.22rem 0.65rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
     }
-    .flash-box {
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dot-muted);
+      flex-shrink: 0;
+    }
+
+    .dot.ok { background: var(--ok); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-subtle:hover {
+      background: var(--surface-sub);
+      border-color: #bdb6a7;
+    }
+
+    /* Main 2-column dashboard layout */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.15rem 1.25rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .col {
       display: flex;
       flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.15rem;
+    }
+
+    .card-head {
+      display: flex;
       align-items: center;
-      text-align: center;
-      gap: 0.9rem;
-      padding: 1.6rem 1.4rem;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
     }
-    esp-web-install-button {
-      --esp-tools-button-color: #ffffff;
-      --esp-tools-button-text-color: #111111;
-    }
-    .btn-fallback {
-      background: var(--accent);
-      color: #111;
-      border: none;
-      border-radius: 10px;
-      padding: 0.7rem 1.4rem;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .note {
-      font-size: 0.9rem;
-      color: var(--muted);
+
+    .card-title {
       margin: 0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
-    .gallery {
+
+    /* Spec tiles (matching Live Telemetry sub-cards) */
+    .spec-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 0.65rem;
       margin-bottom: 1rem;
     }
-    .gallery img {
+
+    .spec-tile {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+    }
+
+    .spec-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .spec-value {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .spec-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.1rem;
+    }
+
+    /* Primary Flash Action */
+    .flash-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    esp-web-install-button {
+      display: block;
       width: 100%;
-      border-radius: 12px;
+      --esp-tools-button-color: #d94e1f;
+      --esp-tools-button-text-color: #ffffff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1.25rem;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .alert-note {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.82rem;
+      color: #7c2a0f;
+    }
+
+    .status-note {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+    }
+
+    /* Preview Gallery (2x2 matching Live Telemetry grid) */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+    }
+
+    .preview-item {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .preview-item img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 4px;
       border: 1px solid var(--border);
       display: block;
+      background: #141312;
     }
-    h2 {
-      margin: 0 0 0.6rem;
-      font-size: 1.05rem;
+
+    .preview-caption {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 0.15rem;
     }
+
+    /* Lists & Code */
     ol, ul {
       margin: 0;
       padding-left: 1.2rem;
-      color: var(--muted);
-    }
-    li { margin-bottom: 0.35rem; }
-    code {
-      background: #0b0c10;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.1rem 0.35rem;
-      color: var(--text);
-      font-size: 0.88em;
-    }
-    a { color: #d0d4ff; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    footer {
-      text-align: center;
-      margin-top: 1.25rem;
       font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    .muted {
       color: var(--muted);
     }
-    @media (max-width: 520px) {
-      .gallery { grid-template-columns: 1fr; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.08rem 0.35rem;
+      color: var(--text);
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 840px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .spec-grid,
+      .preview-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1>ESP-Companion</h1>
-    <p class="subtitle">
-      One-click browser flasher for the <strong>Waveshare ESP32-S3-Touch-LCD-1.47</strong> (320×172).
-    </p>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">ESP-Companion</span>
+      <span class="pill"><span class="dot ok"></span>Waveshare 1.47&quot; S3</span>
+      <span class="pill"><span class="dot ok"></span>320&times;172 &middot; OPI PSRAM</span>
+      <span class="pill"><span class="dot"></span>Branch: main</span>
+    </div>
+    <nav class="topbar-right">
+      <a class="btn-subtle" href="https://github.com/Scrollname/ESP-Companion">GitHub</a>
+      <a class="btn-subtle" href="https://github.com/Scrollname/ESP-Companion/blob/main/docs/CONTROLS.md">Controls</a>
+    </nav>
+  </header>
 
-    <section class="card flash-box">
-      <esp-web-install-button manifest="./manifest.json">
-        <button slot="activate" class="btn-fallback">Install ESP-Companion</button>
-        <span slot="unsupported" class="note">
-          Web Serial is not supported in this browser. Open this page in desktop Chrome, Edge, or Brave.
-        </span>
-        <span slot="not-allowed" class="note">
-          Flashing requires HTTPS (or localhost).
-        </span>
-      </esp-web-install-button>
-      <p class="note">
-        Built automatically from <code>main</code>. If the board doesn't enter flashing mode automatically,
-        hold <strong>BOOT</strong>, tap <strong>RST</strong>, then release <strong>BOOT</strong>.
-      </p>
-    </section>
+  <main class="container">
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Web Flasher</h2>
+          <span class="pill">ESP Web Tools</span>
+        </div>
 
-    <div class="gallery">
-      <img src="images/monitor.jpg" alt="PC system monitor" loading="lazy" />
-      <img src="images/media.jpg" alt="Media controller" loading="lazy" />
-      <img src="images/dashboard.jpg" alt="PC mode dashboard" loading="lazy" />
-      <img src="images/clock.jpg" alt="Clock face" loading="lazy" />
+        <div class="spec-grid">
+          <div class="spec-tile">
+            <div class="spec-label">Target Board</div>
+            <div class="spec-value">ESP32-S3</div>
+            <div class="spec-sub">Touch-LCD-1.47</div>
+          </div>
+          <div class="spec-tile">
+            <div class="spec-label">Flash &amp; Memory</div>
+            <div class="spec-value">16MB &middot; OPI</div>
+            <div class="spec-sub">3MB APP / 9.9MB FATFS</div>
+          </div>
+        </div>
+
+        <div class="flash-actions">
+          <esp-web-install-button manifest="./manifest.json">
+            <button slot="activate" class="btn-primary">Install ESP-Companion</button>
+            <span slot="unsupported" class="status-note">
+              Web Serial is not supported in this browser. Open this page in desktop Chrome, Edge, Opera, or Brave.
+            </span>
+            <span slot="not-allowed" class="status-note">
+              Flashing requires HTTPS (or localhost).
+            </span>
+          </esp-web-install-button>
+
+          <div class="alert-note">
+            <strong>Bootloader tip:</strong> If the board doesn&apos;t enter flashing mode automatically, hold <strong>BOOT</strong>, tap <strong>RST</strong>, then release <strong>BOOT</strong>.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Requirements</h2>
+        </div>
+        <ul>
+          <li><strong>Hardware:</strong> Waveshare ESP32-S3-Touch-LCD-1.47 connected with a data-capable USB-C cable.</li>
+          <li><strong>Browser:</strong> Desktop Chrome, Edge, Opera, or Brave (Web Serial API).</li>
+          <li><strong>Linux permissions:</strong> Ensure your user is in the <code>dialout</code> (or <code>uucp</code>) group so the browser can access <code>/dev/ttyACM*</code>.</li>
+        </ul>
+      </section>
     </div>
 
-    <section class="card">
-      <h2>Quick Start</h2>
-      <ol>
-        <li>Connect your Waveshare ESP32-S3-Touch-LCD-1.47 via a data-capable USB-C cable.</li>
-        <li>Click <strong>Install ESP-Companion</strong> above and select the USB JTAG / Serial port.</li>
-        <li>On Linux, install the host companion service from the repository (<code>companion/install.sh</code>) to stream PC stats, media controls, album art, Discord voice status, and osu! overlay data.</li>
-      </ol>
-    </section>
+    <div class="col">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Device &amp; Companion Preview</h2>
+        </div>
+        <div class="preview-grid">
+          <div class="preview-item">
+            <img src="images/monitor.jpg" alt="PC system monitor" loading="lazy" />
+            <span class="preview-caption">Monitor</span>
+          </div>
+          <div class="preview-item">
+            <img src="images/media.jpg" alt="Media controller" loading="lazy" />
+            <span class="preview-caption">Media</span>
+          </div>
+          <div class="preview-item">
+            <img src="images/dashboard.jpg" alt="Companion web dashboard" loading="lazy" />
+            <span class="preview-caption">Dashboard</span>
+          </div>
+          <div class="preview-item">
+            <img src="images/clock.jpg" alt="Clock face" loading="lazy" />
+            <span class="preview-caption">Clock</span>
+          </div>
+        </div>
+      </section>
 
-    <section class="card">
-      <h2>Requirements</h2>
-      <ul>
-        <li>Hardware: Waveshare ESP32-S3-Touch-LCD-1.47 (16MB Flash, OPI PSRAM)</li>
-        <li>Browser: Desktop Chrome, Edge, Opera, or Brave (Web Serial API)</li>
-        <li>Linux users: ensure your user is in the <code>dialout</code> (or <code>uucp</code>) group so the browser can access <code>/dev/ttyACM*</code></li>
-      </ul>
-    </section>
-
-    <footer>
-      <a href="https://github.com/Scrollname/ESP-Companion">GitHub Repository</a> ·
-      <a href="https://github.com/Scrollname/ESP-Companion/blob/main/docs/CONTROLS.md">Controls Guide</a>
-    </footer>
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Quick Start</h2>
+        </div>
+        <ol>
+          <li>Connect your Waveshare ESP32-S3-Touch-LCD-1.47 via USB-C.</li>
+          <li>Click <strong>Install ESP-Companion</strong> and select the USB JTAG / Serial port.</li>
+          <li>On Linux, run <code>companion/install.sh</code> from the <a href="https://github.com/Scrollname/ESP-Companion">repository</a> to stream live PC telemetry, media controls, album art, Discord voice status, and osu! overlay data.</li>
+        </ol>
+      </section>
+    </div>
   </main>
 </body>
 </html>

@@ -486,6 +486,13 @@ HTML_PAGE = r"""<!doctype html>
   .tray-badge input:checked + .tray-pill::after {
     transform: translateX(12px);
   }
+  #logs {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    align-self: stretch;
+    box-sizing: border-box;
+  }
 </style>
 </head>
 <body>

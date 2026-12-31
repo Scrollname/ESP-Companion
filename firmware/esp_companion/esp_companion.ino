@@ -209,8 +209,8 @@ uint32_t posStamp = 0;            // when trackPos was set
 float tzHours = 0;
 lv_obj_t *homeScr, *mediaScr;
 lv_obj_t *clockLabel, *dateLabel, *homeStatus;
-extern "C" const lv_font_t inter_16, inter_20, inter_48;
-lv_font_t fontBody, fontTitle;   // Inter, with LVGL icons as fallback
+extern "C" const lv_font_t inter_16, inter_20, inter_48, jp_16, jp_20;
+lv_font_t fontBody, fontTitle, fontJpBody, fontJpTitle;   // Inter -> JP -> LVGL icons
 lv_obj_t *settingsScr, *brightLabel;
 bool monoUi = false;
 lv_obj_t *sleepBtn = nullptr, *sleepIco = nullptr;
@@ -2252,10 +2252,14 @@ void checkPc() {
 }
 
 void buildUi() {
+  fontJpBody = jp_16;
+  fontJpBody.fallback = &lv_font_montserrat_16;
   fontBody = inter_16;
-  fontBody.fallback = &lv_font_montserrat_16;
+  fontBody.fallback = &fontJpBody;
+  fontJpTitle = jp_20;
+  fontJpTitle.fallback = &lv_font_montserrat_16;
   fontTitle = inter_20;
-  fontTitle.fallback = &lv_font_montserrat_16;
+  fontTitle.fallback = &fontJpTitle;
   homeScr = makeScreen();
   mediaScr = makeScreen();
   settingsScr = makeScreen();

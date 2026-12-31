@@ -1,4 +1,7 @@
 # ESP-Companion for Waveshare ESP32-S3-Touch-LCD-1.47
+[![Web Flasher](https://img.shields.io/badge/Web_Flasher-Install_in_Browser-d94e1f?style=for-the-badge)](https://scrollname.github.io/ESP-Companion/)
+[![Build Firmware](https://github.com/Scrollname/ESP-Companion/actions/workflows/web-flasher.yml/badge.svg)](https://github.com/Scrollname/ESP-Companion/actions/workflows/web-flasher.yml)
+
 
 Desktop companion firmware and Linux host service for the Waveshare ESP32-S3-Touch-LCD-1.47 (320×172). Connects over USB-C to display a PC-synced clock, live system telemetry, media controls with album art, Discord voice controls, an osu! overlay, and a Pomodoro timer.
 
@@ -46,7 +49,17 @@ See [docs/CONTROLS.md](docs/CONTROLS.md) for touch gestures and screen navigatio
     └── esp_companion/     # Arduino ESP32-S3 sketch (LVGL 8.x + custom fonts)
 ```
 
-## Firmware Setup (Arduino IDE)
+### Option 1: One-Click Web Flasher (Recommended)
+
+No Arduino IDE setup required. Pre-built binaries are compiled automatically from `main` via GitHub Actions.
+
+1. Connect your **Waveshare ESP32-S3-Touch-LCD-1.47** via a data-capable USB-C cable.
+2. Open the **[ESP-Companion Web Flasher](https://scrollname.github.io/ESP-Companion/)** in desktop Chrome, Edge, Opera, or Brave.
+3. Click **Install ESP-Companion** and select the USB JTAG / Serial port.
+   - *Bootloader tip:* If it doesn't enter flashing mode automatically, hold **BOOT**, tap **RST**, then release **BOOT**.
+   - *Linux:* Make sure your user is in the `dialout` (or `uucp`) group for `/dev/ttyACM*` access.
+
+### Option 2: Build from Source (Arduino IDE)
 
 Tested with Arduino IDE 2.x and `esp32` by Espressif Systems `3.1.1`.
 

@@ -49,6 +49,8 @@ See [docs/CONTROLS.md](docs/CONTROLS.md) for touch gestures and screen navigatio
     └── esp_companion/     # Arduino ESP32-S3 sketch (LVGL 8.x + custom fonts)
 ```
 
+### Installation
+
 ### Option 1: One-Click Web Flasher (Recommended)
 
 No Arduino IDE setup required. Pre-built binaries are compiled automatically from `main` via GitHub Actions.

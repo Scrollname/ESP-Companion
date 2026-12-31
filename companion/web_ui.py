@@ -6,13 +6,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from serial.tools import list_ports
 
 HTML_PAGE = r"""<!doctype html>
-<html lang="en" data-theme="hardware">
+<html lang="en" data-theme="warm">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESP-Companion</title>
 <style>
-  :root, html[data-theme="hardware"] {
+  :root, html[data-theme="warm"] {
     --bg: #efece6;
     --surface: #faf8f4;
     --surface2: #f2efe9;
@@ -40,85 +40,29 @@ HTML_PAGE = r"""<!doctype html>
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
-  html[data-theme="clean"] {
-    --bg: #f4f5f8;
-    --surface: #ffffff;
-    --surface2: #f8f9fb;
-    --border: #e2e6ee;
-    --border-strong: #cfd6e3;
-    --text: #141821;
-    --dim: #647084;
-    --accent: #5e5ce6;
-    --accent-hover: #4b49d6;
+  html[data-theme="cold"] {
+    --bg: #0f0e17;
+    --surface: #171624;
+    --surface2: #11101b;
+    --border: #2a273f;
+    --border-strong: #3e3a5c;
+    --text: #eceaf6;
+    --dim: #9590b0;
+    --accent: #9d6bff;
+    --accent-hover: #b28aff;
     --accent-fg: #ffffff;
-    --active-bg: #eef2ff;
-    --active-fg: #4b49d6;
-    --ok: #16a34a;
-    --warn: #d97706;
-    --warn-bg: #fef3c7;
-    --warn-fg: #92400e;
-    --err: #dc2626;
-    --log-bg: #f8f9fb;
-    --log-fg: #1f2937;
-    --radius: 10px;
-    --radius-sm: 8px;
-    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-num: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-
-  html[data-theme="swiss"] {
-    --bg: #ffffff;
-    --surface: #ffffff;
-    --surface2: #f5f5f5;
-    --border: #d4d4d4;
-    --border-strong: #171717;
-    --text: #111111;
-    --dim: #525252;
-    --accent: #111111;
-    --accent-hover: #333333;
-    --accent-fg: #ffffff;
-    --active-bg: #efefef;
-    --active-fg: #111111;
-    --ok: #16a34a;
-    --warn: #ca8a04;
-    --warn-bg: #fef9c3;
-    --warn-fg: #713f12;
-    --err: #dc2626;
-    --log-bg: #fafafa;
-    --log-fg: #171717;
-    --radius: 2px;
-    --radius-sm: 2px;
-    --shadow: none;
-    --font-ui: "Inter", system-ui, -apple-system, sans-serif;
-    --font-num: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-
-  html[data-theme="slate"] {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --surface2: #0f141b;
-    --border: #263040;
-    --border-strong: #374357;
-    --text: #e6edf3;
-    --dim: #8b98aa;
-    --accent: #38bdf8;
-    --accent-hover: #7dd3fc;
-    --accent-fg: #08121c;
-    --active-bg: #172a3a;
-    --active-fg: #7dd3fc;
+    --active-bg: #261e42;
+    --active-fg: #c7a6ff;
     --ok: #4ade80;
     --warn: #facc15;
     --warn-bg: #3b3012;
-    --warn-fg: #fde047;
+    --warn-fg: #fde68a;
     --err: #f87171;
-    --log-bg: #0a0e14;
-    --log-fg: #c9d5e3;
-    --radius: 10px;
-    --radius-sm: 8px;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-num: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --log-bg: #09080f;
+    --log-fg: #e2e0f0;
+    --radius: 6px;
+    --radius-sm: 5px;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
   }
 
   * { box-sizing: border-box; }
@@ -236,10 +180,6 @@ HTML_PAGE = r"""<!doctype html>
     text-transform: uppercase;
     letter-spacing: 0.7px;
     color: var(--dim);
-  }
-  html[data-theme="swiss"] .card h2 {
-    font-family: var(--font-mono);
-    color: var(--text);
   }
 
   .card-body { transition: opacity 0.15s; }
@@ -495,6 +435,57 @@ HTML_PAGE = r"""<!doctype html>
     header { padding: 10px 14px; }
     .metrics-grid, .controls-grid { grid-template-columns: 1fr; }
   }
+  #btn-restart {
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  button.restart-pending {
+    background: #d97706 !important;
+    border-color: #f59e0b !important;
+    color: #fff !important;
+  }
+  button.restart-pending:hover {
+    background: #b45309 !important;
+  }
+  .tray-badge {
+    cursor: pointer;
+    user-select: none;
+    gap: 7px;
+  }
+  .tray-badge input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .tray-pill {
+    position: relative;
+    display: inline-block;
+    width: 28px;
+    height: 16px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.35);
+    transition: background 0.15s ease;
+  }
+  .tray-pill::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease;
+  }
+  .tray-badge input:checked + .tray-pill {
+    background: var(--accent, #c84b1c);
+  }
+  .tray-badge input:checked + .tray-pill::after {
+    transform: translateX(12px);
+  }
 </style>
 </head>
 <body>
@@ -505,15 +496,11 @@ HTML_PAGE = r"""<!doctype html>
       <span class="badge"><span id="d-esp" class="dot"></span><span id="t-esp">ESP32: ...</span></span>
       <span class="badge"><span id="d-dc" class="dot"></span><span id="t-dc">Discord: ...</span></span>
       <span class="badge"><span id="d-osu" class="dot"></span><span id="t-osu">osu!: ...</span></span>
+      <label class="badge tray-badge" title="Show system tray icon (restart to apply)"><span>Tray</span><input id="tray_enabled" type="checkbox" onchange="updateRestartBtn()"><span class="tray-pill"></span></label>
     </div>
   </div>
   <div class="header-actions">
-    <select id="ui-theme" class="theme-select" title="UI Design" onchange="applyTheme(this.value)">
-      <option value="hardware">Design: Hardware Warm</option>
-      <option value="clean">Design: Clean Light</option>
-      <option value="swiss">Design: Swiss Mono</option>
-      <option value="slate">Design: Slate Dark</option>
-    </select>
+    <button id="btn-restart" onclick="restartService()" title="Restart Companion Service">Restart</button>
   </div>
 </header>
 
@@ -524,7 +511,6 @@ HTML_PAGE = r"""<!doctype html>
         <h2>Live Logs</h2>
         <div class="head-right">
           <button class="small logs-clear" onclick="doAction('clear_logs')">Clear</button>
-          <button id="btn-logs-card" class="small" onclick="toggleLogs()">Hide</button>
         </div>
       </div>
       <div class="logs-body">
@@ -560,6 +546,13 @@ HTML_PAGE = r"""<!doctype html>
             <option value="none">Disabled</option>
           </select>
         </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="ui-theme">UI Design</label>
+        <select id="ui-theme" onchange="applyTheme(this.value)">
+          <option value="warm">Warm</option>
+          <option value="cold">Cold</option>
+        </select>
       </div>
       <div class="checks-col">
         <label class="check"><input id="art_enabled" type="checkbox"> Stream RGB565 cover art</label>
@@ -664,7 +657,7 @@ HTML_PAGE = r"""<!doctype html>
         <span class="toast" id="toast"></span>
       </div>
       <div class="controls-grid">
-        <button id="btn-logs" class="active" onclick="toggleLogs()">Hide Logs</button>
+        <button id="btn-sleep" onclick="toggleSleep()">Sleep</button>
         <button id="btn-pause" onclick="togglePause()">Pause for Flashing</button>
         <button class="primary" onclick="saveConfig()">Save Settings</button>
       </div>
@@ -674,19 +667,19 @@ HTML_PAGE = r"""<!doctype html>
 
 <script>
 let pausedState = false;
+let sleepState = false;
 let logsOpen = true;
 let toastTimer = null;
 
 function applyTheme(name) {
-  const valid = ['hardware', 'clean', 'swiss', 'slate'];
-  const theme = valid.includes(name) ? name : 'hardware';
+  const theme = (name === 'cold' || name === 'slate') ? 'cold' : 'warm';
   document.documentElement.dataset.theme = theme;
   const sel = document.getElementById('ui-theme');
   if (sel) sel.value = theme;
   try { localStorage.setItem('esp_ui_theme', theme); } catch (e) {}
 }
 
-try { applyTheme(localStorage.getItem('esp_ui_theme') || 'hardware'); } catch (e) {}
+try { applyTheme(localStorage.getItem('esp_ui_theme') || 'warm'); } catch (e) {}
 
 function syncCardStates() {
   const dcOn = document.getElementById('discord_enabled').checked;
@@ -751,6 +744,16 @@ async function loadPorts(selected) {
   }
 }
 
+let activeTrayEnabled = null;
+
+function updateRestartBtn() {
+  const btn = document.getElementById('btn-restart');
+  if (!btn) return;
+  const cur = document.getElementById('tray_enabled').checked;
+  const dirty = activeTrayEnabled !== null && cur !== activeTrayEnabled;
+  btn.classList.toggle('restart-pending', dirty);
+}
+
 async function loadConfig() {
   const c = await api('/api/config');
   await loadPorts(c.serial_port || 'auto');
@@ -758,6 +761,9 @@ async function loadConfig() {
   document.getElementById('gpu_backend').value = c.gpu_backend || 'auto';
   document.getElementById('art_enabled').checked = !!c.art_enabled;
   document.getElementById('auto_pause_flash').checked = !!c.auto_pause_flash;
+  document.getElementById('tray_enabled').checked = !!c.tray_enabled;
+  if (activeTrayEnabled === null) activeTrayEnabled = !!c.tray_enabled;
+  updateRestartBtn();
   document.getElementById('discord_enabled').checked = !!c.discord_enabled;
   document.getElementById('discord_client_id').value = c.discord_client_id || '';
   document.getElementById('discord_client_secret').value = '';
@@ -776,6 +782,7 @@ async function saveConfig() {
     gpu_backend: document.getElementById('gpu_backend').value,
     art_enabled: document.getElementById('art_enabled').checked,
     auto_pause_flash: document.getElementById('auto_pause_flash').checked,
+    tray_enabled: document.getElementById('tray_enabled').checked,
     discord_enabled: document.getElementById('discord_enabled').checked,
     discord_client_id: document.getElementById('discord_client_id').value.trim(),
     discord_client_secret: document.getElementById('discord_client_secret').value.trim(),
@@ -808,6 +815,48 @@ function togglePause() {
   doAction('set_pause', {paused: !pausedState});
 }
 
+function toggleSleep() {
+  doAction('set_sleep', {asleep: !sleepState});
+}
+
+async function restartService() {
+  const btn = document.getElementById('btn-restart');
+  btn.disabled = true;
+  btn.textContent = 'Restarting...';
+  const trayChecked = document.getElementById('tray_enabled').checked;
+  try {
+    if (activeTrayEnabled !== null && trayChecked !== activeTrayEnabled) {
+      await api('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({tray_enabled: trayChecked}),
+      });
+    }
+    await api('/api/action', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action: 'restart'}),
+    });
+  } catch (e) {}
+  showToast('Restarting service...');
+  await new Promise(r => setTimeout(r, 900));
+  for (let i = 0; i < 20; i++) {
+    try {
+      await api('/api/status');
+      activeTrayEnabled = null;
+      await loadConfig();
+      await pollStatus();
+      showToast('Service restarted.');
+      break;
+    } catch (e) {
+      await new Promise(r => setTimeout(r, 500));
+    }
+  }
+  btn.disabled = false;
+  btn.textContent = 'Restart';
+  updateRestartBtn();
+}
+
 async function pollStatus() {
   try {
     const s = await api('/api/status');
@@ -815,6 +864,13 @@ async function pollStatus() {
     const pBtn = document.getElementById('btn-pause');
     pBtn.textContent = pausedState ? 'Resume Serial' : 'Pause for Flashing';
     pBtn.className = pausedState ? 'warn' : '';
+
+    sleepState = !!s.display_asleep;
+    const sBtn = document.getElementById('btn-sleep');
+    if (sBtn) {
+      sBtn.textContent = sleepState ? 'Wake' : 'Sleep';
+      sBtn.className = sleepState ? 'active' : '';
+    }
 
     if (s.paused_reason) {
       setDot('d-esp', 'warn');

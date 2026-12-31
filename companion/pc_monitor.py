@@ -45,6 +45,7 @@ DEFAULT_CONFIG = {
     "gpu_backend": "auto",
     "art_enabled": True,
     "auto_pause_flash": True,
+    "tray_enabled": False,
     "discord_enabled": True,
     "discord_client_id": "",
     "discord_client_secret": "",
@@ -592,6 +593,7 @@ class CompanionApp:
         self.state_lock = threading.Lock()
 
         self.manual_pause = False
+        self.display_asleep = False
         self.paused_reason = ""
         self.esp_connected = False
         self.esp_port = ""
@@ -602,6 +604,7 @@ class CompanionApp:
         self._art_last_check = 0.0
         self._reopen_serial = False
         self._send_osu_cfg = True
+        self._send_sleep = False
         self._last_time_sync = 0.0
 
         self.dc = DiscordRPC(self.cfg, self.log)
@@ -787,6 +790,7 @@ class CompanionApp:
             "gpu_backend": c.get("gpu_backend", "auto"),
             "art_enabled": bool(c.get("art_enabled", True)),
             "auto_pause_flash": bool(c.get("auto_pause_flash", True)),
+            "tray_enabled": bool(c.get("tray_enabled", False)),
             "discord_enabled": bool(c.get("discord_enabled", True)),
             "discord_client_id": c.get("discord_client_id", ""),
             "discord_secret_set": bool(c.get("discord_client_secret")),
@@ -805,7 +809,7 @@ class CompanionApp:
             patch["stats_interval"] = max(0.5, min(5.0, float(body["stats_interval"])))
         if "gpu_backend" in body and body["gpu_backend"] in ("auto", "nvidia", "amd", "intel", "none"):
             patch["gpu_backend"] = body["gpu_backend"]
-        for bk in ("art_enabled", "auto_pause_flash", "discord_enabled", "osu_enabled", "osu_auto_switch"):
+        for bk in ("art_enabled", "auto_pause_flash", "tray_enabled", "discord_enabled", "osu_enabled", "osu_auto_switch"):
             if bk in body:
                 patch[bk] = bool(body[bk])
         if "discord_client_id" in body:
@@ -836,11 +840,23 @@ class CompanionApp:
             self.manual_pause = bool(body.get("paused"))
             self.log("serial paused (manual)" if self.manual_pause else "serial resumed")
             return {"ok": True, "message": "Serial paused." if self.manual_pause else "Serial resumed."}
+        if action == "set_sleep":
+            self.display_asleep = bool(body.get("asleep"))
+            self._send_sleep = True
+            self.log("display sleep" if self.display_asleep else "display wake")
+            return {"ok": True, "message": "Display sleeping." if self.display_asleep else "Display awake."}
         if action == "resend_art":
             self._art_last_url = ""
             self._art_last_check = 0.0
             self.log("queued cover art resend")
             return {"ok": True, "message": "Cover art resend queued."}
+        if action == "restart":
+            self.restart_requested = True
+            self.log("restarting service...")
+            ev = getattr(self, "_stop_event", None)
+            if ev is not None:
+                threading.Timer(0.25, ev.set).start()
+            return {"ok": True, "message": "Restarting service..."}
         if action == "reconnect_discord":
             self.dc.reconnect()
             self.log("reconnecting Discord RPC")
@@ -861,6 +877,7 @@ class CompanionApp:
             "esp_connected": self.esp_connected,
             "esp_port": self.esp_port,
             "manual_pause": self.manual_pause,
+            "display_asleep": self.display_asleep,
             "paused_reason": self.paused_reason,
             "discord_enabled": bool(self.cfg.get("discord_enabled", True)),
             "discord_authed": self.dc.authed,
@@ -905,6 +922,7 @@ class CompanionApp:
                     self._art_last_check = 0.0
                     self.osu.reset_cache()
                     self._send_osu_cfg = True
+                    self._send_sleep = self.display_asleep
                     self._last_time_sync = 0.0
                     self.log(f"connected to {port}")
                     time.sleep(0.3)
@@ -943,6 +961,10 @@ class CompanionApp:
                                 self._send_osu_cfg = False
                                 s.write(f"OSUAUTO:{1 if self.cfg.get('osu_auto_switch', True) else 0}\n".encode())
                                 s.flush()
+                            if self._send_sleep:
+                                self._send_sleep = False
+                                s.write(f"SLEEP:{1 if self.display_asleep else 0}\n".encode())
+                                s.flush()
                             osu_out = self.osu.pop_lines()
                             if osu_out:
                                 s.write(osu_out.encode(errors="ignore"))
@@ -954,6 +976,9 @@ class CompanionApp:
                                 if dc_line:
                                     s.write(dc_line.encode())
                                     s.flush()
+                            elif raw.startswith("SLEEP:"):
+                                self.display_asleep = (raw.split(":", 1)[1].strip() == "1")
+                                self.log("display woke (device)" if not self.display_asleep else "display slept (device)")
                             elif raw.startswith("MEDIA:"):
                                 cmd = raw.split(":", 1)[1].strip()
                                 action = {"PLAYPAUSE": "play-pause", "NEXT": "next", "PREV": "previous"}.get(cmd)
@@ -1007,11 +1032,13 @@ def main():
         except OSError as e:
             app.log(f"web server failed on {web_url}: {e}")
 
+    app._stop_event = stop_event
+    app.restart_requested = False
     worker = threading.Thread(target=app.run_serial_loop, daemon=True)
     worker.start()
 
     tray_ran = False
-    if not args.no_tray:
+    if not args.no_tray and app.cfg.get("tray_enabled", False):
         tray_ran = tray.run_tray(app, web_url, stop_event)
 
     if not tray_ran:
@@ -1021,7 +1048,13 @@ def main():
     stop_event.set()
     if web_srv:
         web_srv.shutdown()
+        web_srv.server_close()
     worker.join(timeout=2.0)
+
+    if getattr(app, "restart_requested", False):
+        worker.join(timeout=2.0)
+        import os, sys
+        os.execv(sys.executable, [sys.executable, "-u", *sys.argv])
 
 
 if __name__ == "__main__":

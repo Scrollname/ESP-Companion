@@ -160,6 +160,7 @@ void my_disp_flush(lv_disp_drv_t *disp_drv, const lv_area_t *area, lv_color_t *c
 /*Read the touchpad*/
 int pressStartX = 0, pressStartY = 0;
 bool asleep = false;
+bool pcManualSleep = false;
 void wake();
 void touchpad_read_cb(lv_indev_drv_t *indev_drv, lv_indev_data_t *data)
 {
@@ -1365,12 +1366,31 @@ void buildMedia() {
 
 // ---------- Screen sleep ----------
 void wake() {
+  bool wasManual = pcManualSleep;
   asleep = false;
+  pcManualSleep = false;
   ledcWrite(GFX_BL, brightness);
   lv_disp_trig_activity(NULL);
+  if (wasManual) Serial.println("SLEEP:0");
+}
+
+void pcSleepParse(const char *line) {
+  if (strncmp(line, "SLEEP:", 6) != 0) return;
+  if (line[6] == '1') {
+    pcManualSleep = true;
+    asleep = true;
+    ledcWrite(GFX_BL, 0);
+  } else {
+    pcManualSleep = false;
+    wake();
+  }
 }
 
 void checkSleep() {
+  if (pcManualSleep) {
+    if (!asleep) { asleep = true; ledcWrite(GFX_BL, 0); }
+    return;
+  }
   if (pcActive) { if (asleep) wake(); else lv_disp_trig_activity(NULL); return; }
   int secs = SLEEP_SECS[sleepChoice];
   if (asleep || !secs || timerKeepAwake()) return;
@@ -2204,7 +2224,7 @@ void checkPc() {
   while (Serial.available()) {
     uint8_t c = (uint8_t)Serial.read();
     if (artFeedByte(c)) { len = 0; continue; }
-    if (c == '\n') { line[len] = 0; len = 0; showStats(line); dcParse(line); pcMediaParse(line); osuParse(line); pcTimeParse(line); }
+    if (c == '\n') { line[len] = 0; len = 0; showStats(line); dcParse(line); pcMediaParse(line); osuParse(line); pcTimeParse(line); pcSleepParse(line); }
     else if (len < 255) line[len++] = (char)c;
   }
   bool now = lastPc && millis() - lastPc < 12000;
@@ -2225,7 +2245,7 @@ void checkPc() {
   if (now && !pcSessionEntered && millis() > pcAutoCooldownUntil) {
     pcSessionEntered = true;
     if (scr != pcScr && scr != monScr && scr != fullScr && scr != mediaScr && scr != osuScr) {
-      wake();
+      if (!pcManualSleep) wake();
       nav(pcScr);
     }
   }

@@ -7,16 +7,38 @@ from PIL import Image, ImageDraw
 
 
 def _make_icon(state):
-    # state: "ok" (green), "paused" (amber), "offline" (gray)
-    ring_col = {"ok": (80, 250, 123, 255), "paused": (241, 250, 140, 255)}.get(
-        state, (139, 150, 168, 255)
-    )
+    # Monochrome 320:172-proportioned display icon with "ESP" lettering
+    fg = {
+        "ok": (255, 255, 255, 255),
+        "paused": (185, 185, 185, 255),
+    }.get(state, (115, 115, 115, 255))
+    bg = (0, 0, 0, 255)
+
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.ellipse((4, 4, 60, 60), fill=(23, 28, 38, 255), outline=ring_col, width=7)
-    d.ellipse((23, 23, 41, 41), fill=ring_col)
-    return img
 
+    # Solid 62x34 rounded screen frame (~1.82:1, matching 320x172)
+    d.rounded_rectangle((1, 15, 63, 49), radius=7, fill=bg)
+
+    # Crisp geometric "ESP" (12x16 per glyph, 3px stroke)
+    # E
+    d.rectangle((10, 24, 12, 39), fill=fg)
+    d.rectangle((10, 24, 21, 26), fill=fg)
+    d.rectangle((10, 31, 19, 33), fill=fg)
+    d.rectangle((10, 37, 21, 39), fill=fg)
+    # S
+    d.rectangle((26, 24, 37, 26), fill=fg)
+    d.rectangle((26, 24, 28, 33), fill=fg)
+    d.rectangle((26, 31, 37, 33), fill=fg)
+    d.rectangle((35, 31, 37, 39), fill=fg)
+    d.rectangle((26, 37, 37, 39), fill=fg)
+    # P
+    d.rectangle((42, 24, 44, 39), fill=fg)
+    d.rectangle((42, 24, 53, 26), fill=fg)
+    d.rectangle((51, 24, 53, 33), fill=fg)
+    d.rectangle((42, 31, 53, 33), fill=fg)
+
+    return img
 
 def run_tray(app, web_url, stop_event):
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY") or os.name == "nt"):
